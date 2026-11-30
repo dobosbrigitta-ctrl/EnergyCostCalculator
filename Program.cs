@@ -1,38 +1,21 @@
-using EnergyCostCalculator.Models;
+using EnergyCostCalculator.Interfaces;
+using EnergyCostCalculator.Providers;
 using EnergyCostCalculator.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(
+            new System.Text.Json.Serialization.JsonStringEnumConverter()
+        );
+    });
+
+builder.Services.AddSingleton<ITariffProvider, TariffProvider>();
 builder.Services.AddScoped<EnergyCostService>();
+
 builder.Services.AddOpenApi();
-
-List<TariffConfiguration> tariffs = new()
-{
-    new TariffConfiguration
-    {
-        CountryCode = "FI",
-        EnergyType = EnergyType.Electricity,
-        PricePerKwh = 0.12m,
-        Currency = "EUR"
-    },
-    new TariffConfiguration
-    {
-        CountryCode = "NO",
-        EnergyType = EnergyType.Electricity,
-        PricePerKwh = 0.15m,
-        Currency = "NOK"
-    },
-    new TariffConfiguration
-    {
-        CountryCode = "FI",
-        EnergyType = EnergyType.Gas,
-        PricePerKwh = 0.08m,
-        Currency = "EUR"
-    }
-};
-
-builder.Services.AddSingleton<IReadOnlyList<TariffConfiguration>>(tariffs.AsReadOnly());
 
 var app = builder.Build();
 

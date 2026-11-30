@@ -1,24 +1,37 @@
 using EnergyCostCalculator.Models;
-using System.Linq;
+using EnergyCostCalculator.Interfaces;
 
 namespace EnergyCostCalculator.Services;
 
 public class EnergyCostService
 {
-    private readonly IReadOnlyList<TariffConfiguration> _tariffs;
+    private readonly ITariffProvider _tariffProvider;
 
-    public EnergyCostService(IReadOnlyList<TariffConfiguration> tariffs)
+    public EnergyCostService(ITariffProvider tariffProvider)
     {
-        _tariffs = tariffs;
+        _tariffProvider = tariffProvider;
     }
-    public TariffConfiguration? GetTariff(string countryCode, EnergyType energyType)
+
+    public EnergyCostResponse Calculate(
+        string countryCode,
+        EnergyType energyType,
+        decimal consumptionKwh)
+    {
+        var tariff = _tariffProvider.GetTariff(countryCode, energyType);
+
+        if (tariff is null)
 {
-    return _tariffs.FirstOrDefault(t =>
-        t.CountryCode == countryCode &&
-        t.EnergyType == energyType);
+            throw new InvalidOperationException(
+                 $"No tariff found for country {countryCode} and energy type {energyType}.");
 }
-public decimal CalculateCost(decimal consumptionKwh, TariffConfiguration tariff)
-{
-    return consumptionKwh * tariff.PricePerKwh;
-}
+
+        return new EnergyCostResponse
+        {
+            CountryCode = countryCode,
+            ConsumptionKwh = consumptionKwh,
+            PricePerKwh = tariff.PricePerKwh,
+            TotalCost = consumptionKwh * tariff.PricePerKwh,
+            Currency = tariff.Currency
+        };
+    }
 }

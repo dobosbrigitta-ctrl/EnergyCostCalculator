@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Mvc;
 using EnergyCostCalculator.DTOs;
 using EnergyCostCalculator.Services;
@@ -18,28 +19,19 @@ public class EnergyCostController : ControllerBase
     [HttpPost("calculate")]
     public IActionResult Calculate([FromBody] CalculateCostRequest request)
     {
-        var tariff = _energyCostService.GetTariff(
-            request.CountryCode,
-            request.EnergyType);
-
-        if (tariff == null)
+        try
         {
-            return NotFound("No tariff found for the requested country and energy type.");
+            var response = _energyCostService.Calculate(
+                request.CountryCode,
+                request.EnergyType,
+                request.ConsumptionKwh);
+
+            return Ok(response);
         }
-
-        var totalCost = _energyCostService.CalculateCost(
-            request.ConsumptionKwh,
-            tariff);
-
-        var response = new CalculateCostResponse
+        catch (InvalidOperationException ex)
         {
-            CountryCode = request.CountryCode,
-            ConsumptionKwh = request.ConsumptionKwh,
-            PricePerKwh = tariff.PricePerKwh,
-            TotalCost = totalCost,
-            Currency = tariff.Currency
-        };
-
-        return Ok(response);
+            return NotFound(ex.Message);
+        }
     }
 }
+
