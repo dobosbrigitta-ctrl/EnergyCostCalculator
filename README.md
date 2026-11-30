@@ -65,27 +65,6 @@ The service is designed to communicate with the main Java Spring Boot applicatio
 \*\*POST\*\* `/api/EnergyCost/calculate`
 
 
-
-\### Example Request
-
-
-
-```json
-
-{
-
-&#x20; "countryCode": "FI",
-
-&#x20; "consumptionKwh": 100,
-
-&#x20; "energyType": 0
-
-}
-
-```
-
-
-
 \## Architecture
 
 
