@@ -5,6 +5,7 @@ namespace EnergyCostCalculator.Providers;
 
 public class TariffProvider : ITariffProvider
 {
+    // Stores the available energy tariffs.
     private readonly List<TariffConfiguration> _tariffs =
     [
         new TariffConfiguration
@@ -23,6 +24,7 @@ public class TariffProvider : ITariffProvider
         }
     ];
 
+    // Finds a tariff matching the specified country and energy type.
     public TariffConfiguration? GetTariff(
         string countryCode,
         EnergyType energyType)
